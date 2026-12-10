@@ -1,5 +1,7 @@
 import { useRouter } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
+import Swiper from "swiper";
+import { Navigation } from "swiper/modules";
 
 import { prepareRemoteMarkup } from "@/lib/snapshot-html";
 import { searchStories } from "@/lib/story-search.functions";
@@ -306,6 +308,49 @@ export function SnapshotPage({ html }: { html: string }) {
           card.removeEventListener("mouseenter", onEnter);
           card.removeEventListener("focusin", onEnter);
         });
+      });
+    });
+
+    // Related Stories carousels: the snapshots carry Swiper markup
+    // (swiper-container / swiper-wrapper / swiper-slide) but the original
+    // theme's Swiper init was never re-implemented here, so every slide
+    // stayed 100% wide at opacity .3 — one giant faded card. Initialise
+    // Swiper the way the live site does: several portrait cards visible at
+    // once, titles/authors/dates readable, arrows working. The theme CSS
+    // already ships Swiper's styles, so no Swiper CSS is imported.
+    const carouselReduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    root.querySelectorAll<HTMLElement>("[data-c-related-story-carousel]").forEach((section) => {
+      const container = section.querySelector<HTMLElement>("[data-swiper-container]");
+      if (!container) return;
+      const prevEl = section.querySelector<HTMLElement>("[data-swiper-prev]") ?? undefined;
+      const nextEl = section.querySelector<HTMLElement>("[data-swiper-next]") ?? undefined;
+      const swiper = new Swiper(container, {
+        modules: [Navigation],
+        slidesPerView: 1.15,
+        spaceBetween: 14,
+        slidesPerGroup: 1,
+        speed: carouselReduceMotion ? 0 : 600,
+        navigation: { prevEl, nextEl },
+        observer: true,
+        observeParents: true,
+        breakpoints: {
+          576: { slidesPerView: 1.8, spaceBetween: 14 },
+          768: { slidesPerView: 2.4, spaceBetween: 16 },
+          992: { slidesPerView: 3.2, spaceBetween: 16 },
+          1200: { slidesPerView: 4, spaceBetween: 16 },
+          1440: { slidesPerView: 4.4, spaceBetween: 16 },
+        },
+      });
+      cleanups.push(() => swiper.destroy(true, true));
+      const prevArea = section.querySelector<HTMLElement>("[data-swiper-prev-area]");
+      const nextArea = section.querySelector<HTMLElement>("[data-swiper-next-area]");
+      const onPrevArea = () => swiper.slidePrev();
+      const onNextArea = () => swiper.slideNext();
+      prevArea?.addEventListener("click", onPrevArea);
+      nextArea?.addEventListener("click", onNextArea);
+      cleanups.push(() => {
+        prevArea?.removeEventListener("click", onPrevArea);
+        nextArea?.removeEventListener("click", onNextArea);
       });
     });
 
