@@ -139,8 +139,20 @@ export function SnapshotPage({ html }: { html: string }) {
         let start = sectionBottom - vh;
         if (height < vh && isFirst) start += 1.5 * height * (1 - height / vh);
         const range = height < vh ? height / 2 - 60 : vh / 2 - 60;
-        const progress =
-          range > 0 ? Math.min(1, Math.max(0, (window.scrollY - start) / range)) : 0;
+        // The last section's fade range can run past the bottom of the page
+        // (short footer), so its description would stall part-faded (it
+        // stopped at ~0.73 on the aurora section). Clamp the fade's end to
+        // the maximum scroll position so the merge always completes; other
+        // sections are unaffected (their range ends well before max scroll).
+        const docEl = document.scrollingElement;
+        const maxScroll = docEl ? docEl.scrollHeight - vh : Infinity;
+        const end = Math.min(start + range, maxScroll);
+        let progress = 0;
+        if (range > 0 && end > start) {
+          progress = Math.min(1, Math.max(0, (window.scrollY - start) / (end - start)));
+        } else if (range > 0 && start >= maxScroll) {
+          progress = 1;
+        }
         const opacity = 1 - progress;
         description.style.opacity = String(opacity);
         description.style.visibility = opacity <= 0 ? "hidden" : "visible";
@@ -281,9 +293,19 @@ export function SnapshotPage({ html }: { html: string }) {
       });
     }
 
-    // Selected Stories groups: hovering a card activates it (big title,
-    // standfirst, full-opacity image) the way the theme script did; without
-    // this the titles stay hidden and every card looks the same.
+    // Selected Stories groups: HOVER-ONLY activation (fix3, 2026-12-10).
+    // The live site shows NO auto-selected story on load: every card is
+    // crisp at full opacity and the left panel shows only the group labels
+    // (Read: / Listen: / Watch:). The theme CSS only fades cards
+    // (.has-active .c-selected-story-card {opacity:.1}) and only reveals
+    // the big title + standfirst (.group-has-active ...) while a group is
+    // active, so the default state is simply "never active". The old code
+    // called activate(0) on mount, which is why the first card's siblings
+    // rendered faded/blurry and its text sat in the left panel.
+    // Hovering a card activates it (that card bright, siblings grey, its
+    // title + standfirst under its group label); leaving the card (or the
+    // group) deactivates everything back to labels-only. focusin/focusout
+    // mirror this for keyboard users.
     root.querySelectorAll("[data-m-selected-stories-group]").forEach((group) => {
       const cards = Array.from(
         group.querySelectorAll<HTMLElement>("[data-selected-story-card]"),
@@ -299,16 +321,36 @@ export function SnapshotPage({ html }: { html: string }) {
           .querySelectorAll("[data-group-standfirst]")
           .forEach((el, i) => el.classList.toggle("is-active", i === index));
       };
-      activate(0);
+      const deactivate = () => {
+        group.classList.remove("has-active", "group-has-active");
+        cards.forEach((card) => card.classList.remove("is-active"));
+        group
+          .querySelectorAll("[data-group-meta]")
+          .forEach((el) => el.classList.remove("is-active"));
+        group
+          .querySelectorAll("[data-group-standfirst]")
+          .forEach((el) => el.classList.remove("is-active"));
+      };
       cards.forEach((card, i) => {
         const onEnter = () => activate(i);
+        const onLeave = () => deactivate();
+        const onFocusOut = (e: FocusEvent) => {
+          if (!group.contains(e.relatedTarget as Node | null)) deactivate();
+        };
         card.addEventListener("mouseenter", onEnter);
+        card.addEventListener("mouseleave", onLeave);
         card.addEventListener("focusin", onEnter);
+        card.addEventListener("focusout", onFocusOut);
         cleanups.push(() => {
           card.removeEventListener("mouseenter", onEnter);
+          card.removeEventListener("mouseleave", onLeave);
           card.removeEventListener("focusin", onEnter);
+          card.removeEventListener("focusout", onFocusOut);
         });
       });
+      const onGroupLeave = () => deactivate();
+      group.addEventListener("mouseleave", onGroupLeave);
+      cleanups.push(() => group.removeEventListener("mouseleave", onGroupLeave));
     });
 
     // Related Stories carousels: the snapshots carry Swiper markup

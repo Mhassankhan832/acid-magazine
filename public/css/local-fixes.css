@@ -142,32 +142,121 @@
   align-content: start;
 }
 
-/* Editorial Statement feature card (2026-12-10): ONE small card only, on
- * the right half (direct child of the section at 13/span 12 — inside
- * __initial it falls outside its 12-column subgrid and collapses).
- * Compact horizontal card: 9rem-wide 5:7 thumbnail (~126px) + category
- * (~17px) = ~143px tall, about the same as the 140px paragraph block.
- * margin-top 4.8rem lines the card's top up with the paragraph top
- * (20px heading + 28px gap). */
+/* Editorial Statement feature card (2026-12-10, fix4: title-up / image-below /
+ * author-bottom-left). The user wants ONE prominent card, rearranged: the
+ * title sits up top aligned with the "EDITORIAL STATEMENT" heading, the
+ * image goes below the title, and the author line sits at the image's
+ * bottom-left corner. Vertical stack: title, then a full-width image
+ * (portrait source cropped to a 320px landscape band via object-fit), then
+ * the author overlaid bottom-left with a bottom scrim for legibility.
+ * margin-top: 0 puts the card's title at the section's 260px line, level
+ * with the heading (the old 4.8rem lined it up with the paragraph instead).
+ * The align-items:start / align-content:start rules above keep the
+ * heading/paragraph at the live measurements (260px / 28px / 308px)
+ * whatever the card's height is. */
 .m-statement-new__features {
   grid-column: 13 / span 12;
-  margin-top: 4.8rem;
+  margin-top: 0;
 }
 .c-selected-story-card--small {
-  display: flex;
-  gap: 1.2rem;
-  align-items: flex-start;
-}
-.c-selected-story-card--small .c-selected-story-card__media {
-  flex: 0 0 9rem;
-  margin-bottom: 0;
+  display: block;
 }
 .c-selected-story-card--small .c-selected-story-card__text {
-  padding-top: 0.2rem;
+  padding-top: 0;
+}
+.c-selected-story-card--small .c-selected-story-card__title {
+  display: block;
+  font-size: 2.2rem;
+  line-height: 1.25;
+  margin: 0 0 1.2rem;
+}
+.c-selected-story-card--small .c-selected-story-card__media {
+  position: relative;
+  margin-bottom: 0;
+}
+.c-selected-story-card--small .c-selected-story-card__thumbnail {
+  height: 32rem;
+  margin: 0;
+  overflow: hidden;
+}
+.c-selected-story-card--small .c-selected-story-card__thumbnail .c-img-video {
+  height: 100%;
+}
+.c-selected-story-card--small .c-selected-story-card__thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Bottom scrim so the white author line reads over any image. */
+.c-selected-story-card--small .c-selected-story-card__media::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7rem;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0));
+  pointer-events: none;
+  z-index: 1;
+}
+.c-selected-story-card--small .c-selected-story-card__author {
+  position: absolute;
+  left: 1.2rem;
+  bottom: 1rem;
+  z-index: 2;
+  display: block;
+  font-size: 1.4rem;
+  line-height: 1.3;
+  color: #fff;
+  margin-top: 0;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
 }
 @media (max-width: 767.98px) {
   .m-statement-new__features {
     grid-column: 1 / -1;
     margin-top: 2rem;
   }
+  .c-selected-story-card--small .c-selected-story-card__title {
+    font-size: 1.6rem;
+  }
+  .c-selected-story-card--small .c-selected-story-card__thumbnail {
+    height: 22rem;
+  }
+}
+
+/* Hero → Protecting section gap (2026-12-10, fix4): the namespace rule
+ * above gives the hero a 48px bottom margin (it is the only module inside
+ * the barba container), leaving a white band between the hero video and
+ * the antelope section. The user wants the two sections flush/merged, so
+ * the hero's margin is zeroed. This beats the namespace rule on
+ * specificity; the wrapper-scoped footer-gap rule for the true last
+ * module is untouched. */
+[data-barba-namespace="home"] .u-homepage-module.m-print-new:last-of-type {
+  margin-bottom: 0;
+}
+
+/* New ACID pictogram (2026-12-10, fix4): the user's new mark — thin black
+ * line-art "A" in a circle (acid-pictogram-black.png), used AS-IS in place
+ * of the old circled "A" text monogram, everywhere the monogram appears
+ * (header, section headers, footer, newsletter). The "A" text is hidden
+ * (transparent) and the pictogram renders as the span's background; the
+ * old border circle is removed so there is no double ring. On dark/video
+ * sections the old logo turned white — there the white-on-black-disc
+ * version is used instead so the mark stays visible. */
+.c-logo-small-text {
+  color: transparent;
+  border: none;
+  background: url(/images/acid-pictogram-black.png) center / contain no-repeat;
+}
+/* The footer monogram's size used to come from the "A" glyph (~9x11px) —
+ * far too small for the pictogram artwork. Give it a real size so the
+ * mark is actually readable. (The newsletter logo is already 38px.) */
+.c-footer__logo .c-logo-small-text {
+  width: 3rem;
+  height: 3rem;
+}
+.u-homepage-module--white .c-header-home-module .c-logo-small-text,
+.newsletter-logo .c-logo-small-text {
+  background-image: url(/images/acid-pictogram-white.png);
+  border-radius: 50%;
 }
