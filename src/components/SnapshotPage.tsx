@@ -502,8 +502,11 @@ export function SnapshotPage({ html }: { html: string }) {
       el.setAttribute("aria-expanded", "false"),
     );
 
-    // Looping background films (HLS from Vimeo), played while on screen.
-    const videos = Array.from(root.querySelectorAll<HTMLVideoElement>("video[data-hls-src]"));
+    // Looping background films (HLS from Vimeo, or local mp4 via data-local-src),
+    // played while on screen.
+    const videos = Array.from(
+      root.querySelectorAll<HTMLVideoElement>("video[data-hls-src], video[data-local-src]"),
+    );
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (videos.length && !reduceMotion) {
       let cancelled = false;
@@ -511,18 +514,35 @@ export function SnapshotPage({ html }: { html: string }) {
       const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
           const video = entry.target as HTMLVideoElement;
-          if (entry.isIntersecting) void video.play().catch(() => undefined);
-          else video.pause();
+          if (entry.isIntersecting) {
+            // Local mp4s load lazily: a display:none video (e.g. the
+            // mobile hero on desktop) never intersects, so it never
+            // downloads its file.
+            const localSrc = video.dataset["localSrc"];
+            if (localSrc && !video.getAttribute("src")) video.src = localSrc;
+            void video.play().catch(() => undefined);
+          } else video.pause();
         });
+      });
+      const markPlaying = (video: HTMLVideoElement) => () =>
+        video.closest(".c-moving-image")?.classList.add("is-playing", "is-loaded");
+      // Local mp4 files need no HLS handling.
+      videos.forEach((video) => {
+        const localSrc = video.dataset["localSrc"];
+        if (!localSrc) return;
+        video.addEventListener("playing", markPlaying(video), { once: true });
+        // Visible now: load at once so playback starts immediately.
+        // Hidden (e.g. the mobile hero on desktop): the observer sets
+        // src on first intersection instead.
+        if (video.getClientRects().length > 0) video.src = localSrc;
+        observer.observe(video);
       });
       void import("hls.js").then(({ default: Hls }) => {
         if (cancelled) return;
         videos.forEach((video) => {
           const src = video.dataset["hlsSrc"];
           if (!src) return;
-          const markPlaying = () =>
-            video.closest(".c-moving-image")?.classList.add("is-playing", "is-loaded");
-          video.addEventListener("playing", markPlaying, { once: true });
+          video.addEventListener("playing", markPlaying(video), { once: true });
           if (video.canPlayType("application/vnd.apple.mpegurl")) {
             video.src = src;
           } else if (Hls.isSupported()) {

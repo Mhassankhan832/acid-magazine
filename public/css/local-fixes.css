@@ -110,3 +110,35 @@
 .subscribed .newsletter-logo .c-logo-small-text {
   opacity: 1;
 }
+
+/* Deer film section (2026-12-10): a full-width 16:9 video section between
+ * Selected Stories and 50 Seasonal Meditations. The theme's m-feature
+ * image is 150svh tall by default — override to a 16:9 band here. */
+.m-feature--deer-film .m-feature__image {
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+}
+.m-feature--deer-film .m-feature__image .c-moving-image video {
+  object-fit: cover;
+}
+
+/* Editorial Statement feature cards (2026-12-10): fill the empty right
+ * half of the statement section with two article cards in the theme's
+ * selected-story card style. NOTE: .m-statement-new__initial spans only
+ * grid columns 1-12 on desktop, so the cards must be a direct child of
+ * the section (24-column module grid) at 13/span 12 — inside __initial
+ * they fall outside its 12-column subgrid and collapse. */
+.m-statement-new__features {
+  grid-column: 13 / span 12;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.4rem;
+  align-items: start;
+  margin-top: 4rem;
+}
+@media (max-width: 767.98px) {
+  .m-statement-new__features {
+    grid-column: 1 / -1;
+    margin-top: 2rem;
+  }
+}
