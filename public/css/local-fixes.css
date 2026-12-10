@@ -5,14 +5,28 @@
 /* Footer gap (home): the theme gives the last homepage module a bottom
  * margin of calc(50vh - 10rem) on desktop, leaving a large white band
  * between the last feature section and the footer. The user wants a SMALL
- * breathing gap instead: 48px on desktop, 32px on mobile. */
+ * breathing gap instead: 48px on desktop, 32px on mobile.
+ * NOTE: the snapshot's barba container closes after the hero module, so
+ * the namespace-qualified rule below only ever matches the HERO (the sole
+ * section inside the container) — it never reached the true last module,
+ * whose computed margin-bottom was 0px. The homepage sections are direct
+ * children of the [data-barba="wrapper"] div, so the wrapper-scoped rule
+ * targets the real last module (currently the aurora copy). The old rule
+ * is kept as-is: removing it would let the theme's calc(50vh - 10rem)
+ * rule hit the hero instead. */
 @media (min-width: 768px) {
   [data-barba-namespace="home"] .u-homepage-module:last-of-type {
+    margin-bottom: 48px;
+  }
+  [data-barba="wrapper"] > .u-homepage-module:last-of-type {
     margin-bottom: 48px;
   }
 }
 @media (max-width: 767.98px) {
   [data-barba-namespace="home"] .u-homepage-module:last-of-type {
+    margin-bottom: 32px;
+  }
+  [data-barba="wrapper"] > .u-homepage-module:last-of-type {
     margin-bottom: 32px;
   }
 }
