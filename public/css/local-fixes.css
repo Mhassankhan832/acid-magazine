@@ -1,0 +1,112 @@
+/* Local fixes (2026-12-10) — loaded AFTER the vendored theme CSS.
+ * The vendored files in this folder are byte-identical to the live site's;
+ * these overrides live here so the theme stays untouched. */
+
+/* Footer gap (home): the theme gives the last homepage module a bottom
+ * margin of calc(50vh - 10rem) on desktop, leaving a large white band
+ * between the last feature section and the footer. The user wants a SMALL
+ * breathing gap instead: 48px on desktop, 32px on mobile. */
+@media (min-width: 768px) {
+  [data-barba-namespace="home"] .u-homepage-module:last-of-type {
+    margin-bottom: 48px;
+  }
+}
+@media (max-width: 767.98px) {
+  [data-barba-namespace="home"] .u-homepage-module:last-of-type {
+    margin-bottom: 32px;
+  }
+}
+
+/* Fixed module headers (the wordmark pinned at the top while scrolling)
+ * must paint above the sticky section content: the Vol 7 cover card
+ * (position:sticky, z-index:10) otherwise scrolls over the wordmark and
+ * tears it in half mid-scroll. */
+.c-header-home-module {
+  z-index: 20;
+}
+
+/* Benchmarking header (essay-header--c) at tablet widths: the text column's
+ * min-content width pushed the 50% figure column 35px past the viewport
+ * (horizontal overflow at 820px). Let the text column shrink. */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .essay-header--c .essay-header__text-column {
+    min-width: 0;
+  }
+}
+
+/* Hero crops of the four new essays (build-new-essays.py): the source
+ * portraits are fetched at build time (scripts/fetch-assets.mjs) and the
+ * 3:2 landscape crop is done in the browser, so no image tool is needed
+ * in the build. Without this the portrait source would render ~2x too
+ * tall in the --a-medium header (height:auto, width:100%). */
+.essay-header--a-medium .essay-header__figure .c-img-video img[src$="-hero.jpg"] {
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  width: 100%;
+  height: auto;
+}
+
+/* Acid Magazine text wordmark (replaces the SVG wordmark): the user makes
+ * his own logo later — this is a placeholder text wordmark in the same
+ * style and placement as the old wordmark. */
+.c-logo-text {
+  font-family: "Bradford", Georgia, "Times New Roman", serif;
+  font-size: 2.2rem;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: #000;
+}
+/* Mirror the old SVG show/hide rules: the full wordmark only shows in the
+ * --full / --full-desktop logo boxes; the small monogram elsewhere. */
+.c-header-logos .c-logo-text {
+  display: none;
+}
+.c-header-logos--full .c-logo-text,
+.c-header-logos--full-desktop .c-logo-text {
+  display: block;
+}
+.c-header-logos--full .c-logo-small-text,
+.c-header-logos--full-desktop .c-logo-small-text {
+  display: none;
+}
+/* White modules show the wordmark in white, like the old SVG fill. */
+.u-homepage-module--white .c-header-home-module .c-logo-text,
+.u-homepage-module--white .c-header-home-module .c-logo-small-text {
+  color: #fff;
+}
+/* Small circle monogram (replaces the small SVG logo). */
+.c-logo-small-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-family: "Bradford", Georgia, "Times New Roman", serif;
+  font-size: 2rem;
+  line-height: 1;
+  color: #000;
+}
+.c-footer__logo .c-logo-small-text {
+  font-size: 1.9rem;
+}
+@media (min-width: 768px) {
+  .c-footer__logo .c-logo-small-text {
+    font-size: 1.1rem;
+  }
+}
+/* Newsletter popup logo: fades in on subscribe, like the old SVG. */
+.newsletter-logo .c-logo-small-text {
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s ease 0.3s;
+  color: #fff;
+}
+.newsletter-inline .c-newsletter-form .newsletter-logo .c-logo-small-text {
+  color: #000;
+}
+.subscribed .newsletter-logo .c-logo-small-text {
+  opacity: 1;
+}
