@@ -143,25 +143,32 @@
 }
 
 /* Editorial Statement feature card (2026-12-10, fix4: title-up / image-below /
- * author-bottom-left). The user wants ONE prominent card, rearranged: the
- * title sits up top aligned with the "EDITORIAL STATEMENT" heading, the
- * image goes below the title, and the author line sits at the image's
- * bottom-left corner. Vertical stack: title, then a full-width image
- * (portrait source cropped to a 320px landscape band via object-fit), then
- * the author overlaid bottom-left with a bottom scrim for legibility.
- * margin-top: 0 puts the card's title at the section's 260px line, level
- * with the heading (the old 4.8rem lined it up with the paragraph instead).
- * The align-items:start / align-content:start rules above keep the
- * heading/paragraph at the live measurements (260px / 28px / 308px)
- * whatever the card's height is. */
+ * author-bottom-left; fix5: author BELOW the image, narrower image, card
+ * shifted right, whole right column hidden on mobile). The user wants ONE
+ * prominent card: the title sits up top aligned with the "EDITORIAL
+ * STATEMENT" heading, the image goes below the title, and the author line
+ * sits BELOW the image in normal flow (never overlaid on it). The card
+ * column starts one grid column later (14 / span 11 instead of 13 / span
+ * 12) so there is a clear gap between the statement text and the image,
+ * and the image block itself is 88% wide and centred, i.e. shorter from
+ * both sides. margin-top: 0 puts the card's title at the section's 260px
+ * line, level with the heading (the old 4.8rem lined it up with the
+ * paragraph instead). The align-items:start / align-content:start rules
+ * above keep the heading/paragraph at the live measurements (260px / 28px
+ * / 308px) whatever the card's height is. */
 .m-statement-new__features {
-  grid-column: 13 / span 12;
+  grid-column: 14 / span 11;
   margin-top: 0;
 }
 .c-selected-story-card--small {
   display: block;
 }
+/* fix5b: the title block is the same 88% width, centred, as the image
+ * block below it — so the title's left edge sits exactly on the image's
+ * left edge (the red/yellow alignment line in the user's markup). */
 .c-selected-story-card--small .c-selected-story-card__text {
+  width: 88%;
+  margin: 0 auto;
   padding-top: 0;
 }
 .c-selected-story-card--small .c-selected-story-card__title {
@@ -170,9 +177,13 @@
   line-height: 1.25;
   margin: 0 0 1.2rem;
 }
+/* Image block narrower than its column (88%, centred) so it is shorter
+ * from both sides; the author sits below it in normal flow, aligned to
+ * the image's left edge because it lives inside the same 88% block. */
 .c-selected-story-card--small .c-selected-story-card__media {
   position: relative;
-  margin-bottom: 0;
+  width: 88%;
+  margin: 0 auto;
 }
 .c-selected-story-card--small .c-selected-story-card__thumbnail {
   height: 32rem;
@@ -187,40 +198,51 @@
   height: 100%;
   object-fit: cover;
 }
-/* Bottom scrim so the white author line reads over any image. */
-.c-selected-story-card--small .c-selected-story-card__media::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 7rem;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0));
-  pointer-events: none;
-  z-index: 1;
+/* Meta row BELOW the image (fix5c): the ESSAY label and the author share
+ * one line under the image — ESSAY on the LEFT (the user's "ऐसे"), the
+ * author on the RIGHT exactly opposite it. The label is plain dark text
+ * now, not the white chip that sat on the image (theme positions it
+ * absolute top-left with a dark pill + blur — all of that is undone here). */
+.c-selected-story-card--small .c-selected-story-card__meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 1rem;
 }
+.c-selected-story-card--small .c-selected-story-card__category {
+  position: static;
+  display: block;
+  color: #000;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  padding: 0;
+  font-size: 1.3rem;
+  letter-spacing: .06rem;
+  line-height: 1.3;
+}
+.c-selected-story-card--small .c-selected-story-card__category::before,
+.c-selected-story-card--small .c-selected-story-card__category::after {
+  display: none;
+}
+/* Author BELOW the image (fix5) — plain dark text in normal flow, never
+ * overlaid on the image, so it stays readable on any photo. fix5b: it sits
+ * at the RIGHT under the image (the user's green line), right-aligned to
+ * the image's right edge. fix5c: its top margin moved to the meta row. */
 .c-selected-story-card--small .c-selected-story-card__author {
-  position: absolute;
-  left: 1.2rem;
-  bottom: 1rem;
-  z-index: 2;
+  position: static;
   display: block;
   font-size: 1.4rem;
   line-height: 1.3;
-  color: #fff;
+  color: #000;
   margin-top: 0;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+  text-align: right;
 }
 @media (max-width: 767.98px) {
+  /* fix5: on mobile the whole right column goes — title, ESSAY label,
+   * image and author all hidden; only the statement text remains. */
   .m-statement-new__features {
-    grid-column: 1 / -1;
-    margin-top: 2rem;
-  }
-  .c-selected-story-card--small .c-selected-story-card__title {
-    font-size: 1.6rem;
-  }
-  .c-selected-story-card--small .c-selected-story-card__thumbnail {
-    height: 22rem;
+    display: none;
   }
 }
 
