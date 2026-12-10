@@ -125,30 +125,45 @@
   opacity: 1;
 }
 
-/* Deer film section (2026-12-10): a full-width 16:9 video section between
- * Selected Stories and 50 Seasonal Meditations. The theme's m-feature
- * image is 150svh tall by default — override to a 16:9 band here. */
-.m-feature--deer-film .m-feature__image {
-  min-height: 0;
-  aspect-ratio: 16 / 9;
+/* Editorial Statement spacing (2026-12-10): measured live at 1920px —
+ * section padding-top 260px, heading 20px tall at section-top + 260px,
+ * 28px gap (the &nbsp; line) to the paragraph at section-top + 308px,
+ * paragraph 140px tall, section 708px tall. The two big feature cards
+ * broke this: __initial and __features share the section's grid row, so
+ * the 676px-tall cards stretched __initial, its rows stretched, the h2
+ * grew to a 284px box and the paragraph sank to +572px. Fix: never let
+ * the section's children stretch (align-items:start) and pack __initial's
+ * rows at the top, so the heading/paragraph sit at the live measurements
+ * whatever the right-hand card's height is. */
+.m-statement-new {
+  align-items: start;
 }
-.m-feature--deer-film .m-feature__image .c-moving-image video {
-  object-fit: cover;
+.m-statement-new__initial {
+  align-content: start;
 }
 
-/* Editorial Statement feature cards (2026-12-10): fill the empty right
- * half of the statement section with two article cards in the theme's
- * selected-story card style. NOTE: .m-statement-new__initial spans only
- * grid columns 1-12 on desktop, so the cards must be a direct child of
- * the section (24-column module grid) at 13/span 12 — inside __initial
- * they fall outside its 12-column subgrid and collapse. */
+/* Editorial Statement feature card (2026-12-10): ONE small card only, on
+ * the right half (direct child of the section at 13/span 12 — inside
+ * __initial it falls outside its 12-column subgrid and collapses).
+ * Compact horizontal card: 9rem-wide 5:7 thumbnail (~126px) + category
+ * (~17px) = ~143px tall, about the same as the 140px paragraph block.
+ * margin-top 4.8rem lines the card's top up with the paragraph top
+ * (20px heading + 28px gap). */
 .m-statement-new__features {
   grid-column: 13 / span 12;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.4rem;
-  align-items: start;
-  margin-top: 4rem;
+  margin-top: 4.8rem;
+}
+.c-selected-story-card--small {
+  display: flex;
+  gap: 1.2rem;
+  align-items: flex-start;
+}
+.c-selected-story-card--small .c-selected-story-card__media {
+  flex: 0 0 9rem;
+  margin-bottom: 0;
+}
+.c-selected-story-card--small .c-selected-story-card__text {
+  padding-top: 0.2rem;
 }
 @media (max-width: 767.98px) {
   .m-statement-new__features {
